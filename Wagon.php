@@ -86,7 +86,7 @@ class Train implements \Iterator
 
         $this->reverse = false;
 
-        $this->doBuild($this->pattern = $pattern);
+//        $this->doBuild($this->pattern = $pattern);
     }
 
     public function detachEnd(): static
@@ -187,40 +187,40 @@ class Train implements \Iterator
 
     //</editor-fold>
 
-    private function doBuild(string $pattern): void
-    {
-        $letters = \str_split($pattern);
+//    private function doBuild(string $pattern): void
+//    {
+//        $letters = \str_split($pattern);
+//
+//        if ([] === $letters) {
+//            return;
+//        }
+//
+//        $i = 0;
+//        $n = \count($letters);
+//
+//        while ($i < $n) {
+//            if ($i === 0 && $letters[$i] === 'H') {
+//                $this->addWagon(new HeadDevant());
+//            } elseif ($i === $n - 1 && $letters[$i] === 'H') {
+//                $this->addWagon(new HeadArriere());
+//            } else {
+//                switch ($letters[$i]) {
+//                    case 'P' :
+//                        $this->addWagon(new Passager());
+//                        break;
+//                    case 'R' :
+//                        $this->addWagon(new Restaurant());
+//                        break;
+//                    case 'C' :
+//                        $this->addWagon(new CargoiVide());
+//                        break;
+//                }
+//            }
+//            $i++;
+//        }
+//    }
 
-        if ([] === $letters) {
-            return;
-        }
-
-        $i = 0;
-        $n = \count($letters);
-
-        while ($i < $n) {
-            if ($i === 0 && $letters[$i] === 'H') {
-                $this->addWagon(new HeadDevant());
-            } elseif ($i === $n - 1 && $letters[$i] === 'H') {
-                $this->addWagon(new HeadArriere());
-            } else {
-                switch ($letters[$i]) {
-                    case 'P' :
-                        $this->addWagon(new Passager());
-                        break;
-                    case 'R' :
-                        $this->addWagon(new Restaurant());
-                        break;
-                    case 'C' :
-                        $this->addWagon(new CargoiVide());
-                        break;
-                }
-            }
-            $i++;
-        }
-    }
-
-    private function addWagon(Wagon $wagon): static
+    public function addWagon(Wagon $wagon): static
     {
         $this->wagons[] = $wagon;
 
@@ -228,7 +228,48 @@ class Train implements \Iterator
     }
 }
 
-$train = new Train('HCCC');
+
+class TrainBuilder
+{
+    public static function build(string $pattern): Train
+    {
+        $letters = \str_split($pattern);
+
+        $train = new Train($pattern);
+
+        $i = 0;
+        $n = \count($letters);
+
+        while ($i < $n) {
+            if ($i === 0 && $letters[$i] === 'H') {
+                $train->addWagon(new HeadDevant());
+            } elseif ($i === $n - 1 && $letters[$i] === 'H') {
+                $train->addWagon(new HeadArriere());
+            } else {
+                switch ($letters[$i]) {
+                    case 'P' :
+                        $train->addWagon(new Passager());
+                        break;
+                    case 'R' :
+                        $train->addWagon(new Restaurant());
+                        break;
+                    case 'C' :
+                        $train->addWagon(new CargoiVide());
+                        break;
+                }
+            }
+            $i++;
+        }
+
+        return $train;
+    }
+
+
+}
+
+
+//$train = new Train('HCCC');
+$train = TrainBuilder::build('HCCC');
 $train->print();
 
 //$train->detachEnd();
